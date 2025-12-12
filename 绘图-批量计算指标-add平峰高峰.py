@@ -22,22 +22,30 @@ def load_predictions():
 
         "OVS": "./可视化/测试集TNN/Pred-OVS.npy",
         "Random Forest": "./可视化/测试集TNN/Pred_randomforest_False.npy",
-        "ANN": "./可视化/测试集TNN/Pred_ANN.npy",
         "Xgboost": "./可视化/测试集TNN/pred_xgb_False.npy",
-        "DeepGravity": "./可视化/测试集TNN/Pred_DeepGravity_6.88.npy",
+        "ANN": "./可视化/测试集TNN/Pred_ANN_False.npy",
+        "Transformer": "./可视化/测试集TNN/Pred_transformer_false.npy",
+        "DLNa": "./可视化/测试集TNN/Pred_DLNa_false.npy",
+        "DeepGravity": "./可视化/测试集TNN/Pred_DG_false.npy",
+        "SAE-FC": "./可视化/测试集TNN/Pred_SAE_FC_false.npy",
         "GPT2": "./可视化/测试集TNN/Pred_GPT2.npy",
         "DS": "./可视化/测试集TNN/Pred_DeepSeek-MOE.npy",
 
-        "SEMM": "./可视化/测试集TNN/Pred_ours_ZINB.npy",
+        "SEMM": "./可视化/测试集TNN/Pred_SEMM_False.npy",
 
 
 
 
-        "OVS-MCM": "./可视化/测试集TNN/Pred-OVS-MCM.npy",
-        "Random Forest-MCM": "./可视化/测试集TNN/Pred_randomforest_True.npy",
-        "Xgboost-MCM": "./可视化/测试集TNN/pred_xgb_True.npy",
-        "GPT2-MCM": "./可视化/测试集TNN/Pred_GPT2-MCM.npy",
-        "DS-MCM": "./可视化/测试集TNN/Pred_DeepSeek-MOE-MCM.npy",
+        "OVS-MCSM": "./可视化/测试集TNN/Pred-OVS-MCM.npy",
+        "Random Forest-MCSM": "./可视化/测试集TNN/Pred_randomforest_True.npy",
+        "Xgboost-MCSM": "./可视化/测试集TNN/pred_xgb_True.npy",
+        "ANN-MCSM": "./可视化/测试集TNN/Pred_ANN.npy",
+        "Transformer-MCSM": "./可视化/测试集TNN/Pred_transformer_true.npy",
+        "DLNa-MCSM": "./可视化/测试集TNN/Pred_DLNa_true.npy",
+        "DeepGravity-MCSM": "./可视化/测试集TNN/Pred_DG_true.npy",
+        "SAE-FC-MCSM": "./可视化/测试集TNN/Pred_SAE_FC_true.npy",
+        "GPT2-MCSM": "./可视化/测试集TNN/Pred_GPT2-MCM.npy",
+        "DS-MCSM": "./可视化/测试集TNN/Pred_DeepSeek-MOE-MCM.npy",
 
 
 
@@ -133,7 +141,9 @@ def evaluate_metrics(predictions, targets):
             jsd_list.append(jsd_t.item())
     jsd = sum(jsd_list) / len(jsd_list) if jsd_list else 0.0
 
-    return rmse.item(), mae.item(), mape.item(), cpc, jsd
+    # return rmse.item(), mae.item(), mape.item(), cpc, jsd
+    return rmse.item(), mae.item(), cpc, jsd
+
 
 
 def evaluate_all_methods_with_peak_offpeak():
@@ -150,7 +160,7 @@ def evaluate_all_methods_with_peak_offpeak():
 
     print("=" * 90)
     print("平峰时段评估结果 (Off-peak hours):")
-    print(f"{'Method':<15} {'RMSE':<8} {'MAE':<8} {'MAPE':<8} {'CPC':<8} {'JSD':<8}")
+    print(f"{'Method':<15} {'RMSE':<8} {'MAE':<8} {'CPC':<8} {'JSD':<8}")
     print("-" * 90)
 
     results_offpeak = {}
@@ -173,13 +183,13 @@ def evaluate_all_methods_with_peak_offpeak():
             pred_full[:, non_diag_indices] = pred_offpeak
             pred_offpeak = pred_full.reshape(b, 110, 110)
 
-        rmse, mae, mape, cpc, jsd = evaluate_metrics(pred_offpeak, real_offpeak)
-        results_offpeak[method] = (rmse, mae, mape, cpc, jsd)
-        print(f"{method:<15} {rmse:<8.4f} {mae:<8.4f} {mape:<8.4f} {cpc:<8.4f} {jsd:<8.4f}")
+        rmse, mae, cpc, jsd = evaluate_metrics(pred_offpeak, real_offpeak)
+        results_offpeak[method] = (rmse, mae, cpc, jsd)
+        print(f"{method:<15} {rmse:<8.4f} {mae:<8.4f} {cpc:<8.4f} {jsd:<8.4f}")
 
     print("\n" + "=" * 90)
     print("高峰时段评估结果 (Peak hours):")
-    print(f"{'Method':<15} {'RMSE':<8} {'MAE':<8} {'MAPE':<8} {'CPC':<8} {'JSD':<8}")
+    print(f"{'Method':<15} {'RMSE':<8} {'MAE':<8} {'CPC':<8} {'JSD':<8}")
     print("-" * 90)
 
     results_peak = {}
@@ -203,36 +213,91 @@ def evaluate_all_methods_with_peak_offpeak():
             pred_peak = pred_full.reshape(b, 110, 110)
 
 
-        rmse, mae, mape, cpc, jsd = evaluate_metrics(pred_peak, real_peak)
-        results_peak[method] = (rmse, mae, mape, cpc, jsd)
-        print(f"{method:<15} {rmse:<8.4f} {mae:<8.4f} {mape:<8.4f} {cpc:<8.4f} {jsd:<8.4f}")
+        rmse, mae, cpc, jsd = evaluate_metrics(pred_peak, real_peak)
+        results_peak[method] = (rmse, mae, cpc, jsd)
+        print(f"{method:<15} {rmse:<8.4f} {mae:<8.4f} {cpc:<8.4f} {jsd:<8.4f}")
 
-    # print("\n" + "=" * 90)
-    # print("所有时段评估结果 (All hours):")
-    # print(f"{'Method':<15} {'RMSE':<8} {'MAE':<8} {'MAPE':<8} {'CPC':<8} {'JSD':<8}")
-    # print("-" * 90)
-    #
-    # results_all = {}
-    # for method, pred in predictions_dict.items():
-    #     # 根据方法类型选择评估方式
-    #     if method == "PESL":
-    #         # PESL数据处理
-    #         b, n2 = pred.shape
-    #         pred_full = np.zeros((b, 110 * 110), dtype=pred.dtype)
-    #
-    #         full_indices = np.arange(110 * 110).reshape(110, 110)
-    #         diag_indices = np.diag_indices(110)
-    #         diag_flat_indices = full_indices[diag_indices].flatten()
-    #         non_diag_indices = np.setdiff1d(np.arange(110 * 110), diag_flat_indices)
-    #
-    #         pred_full[:, non_diag_indices] = pred
-    #         pred = pred_full.reshape(b, 110, 110)
-    #
-    #     rmse, mae, mape, cpc, jsd = evaluate_metrics(pred, real)
-    #     # results_all[method] = (rmse, mae, mape, cpc, jsd)
-    #     print(f"{method:<15} {rmse:<8.4f} {mae:<8.4f} {mape:<8.4f} {cpc:<8.4f} {jsd:<8.4f}")
-    #
-    # return results_offpeak, results_peak
+
+
+def get_high_low_regions(real):
+    """
+    根据出发+到达总量，提取前 22 个高值区域和后 88 个低值区域
+    real: shape (35,110,110)
+    """
+    T, N, _ = real.shape
+    # 出发总量
+    outgoing = real.sum(axis=(0, 2))   # shape (110,)
+
+    # 到达总量
+    incoming = real.sum(axis=(0, 1))   # shape (110,)
+
+    # 综合指标
+    total_flow = outgoing + incoming
+
+    # 排序
+    sorted_indices = np.argsort(-total_flow)  # 降序
+
+    high_regions = sorted_indices[:22]
+    low_regions = sorted_indices[22:]
+
+    return high_regions, low_regions
+
+
+def evaluate_region_subset(predictions_dict, real, region_indices, title):
+    """
+    对指定区域子集进行评估
+    region_indices: 区域索引列表
+    """
+    print("\n" + "=" * 90)
+    print(f"{title}（区域数量 = {len(region_indices)}）")
+    print(f"{'Method':<20} {'RMSE':<10} {'MAE':<10} {'CPC':<10} {'JSD':<10}")
+    print("-" * 90)
+
+    for method, pred in predictions_dict.items():
+
+        if method == "PESL":
+            # 特殊处理 PESL
+            b, n2 = pred.shape
+            pred_full = np.zeros((b, 110 * 110), dtype=pred.dtype)
+
+            full_indices = np.arange(110 * 110).reshape(110, 110)
+            diag_indices = np.diag_indices(110)
+            diag_flat_indices = full_indices[diag_indices].flatten()
+            non_diag_indices = np.setdiff1d(np.arange(110 * 110), diag_flat_indices)
+
+            pred_full[:, non_diag_indices] = pred
+            pred = pred_full.reshape(b, 110, 110)
+
+        # 截取区域子矩阵
+        # pred_sub = pred[:, region_indices][:, :, region_indices]
+        # real_sub = real[:, region_indices][:, :, region_indices]
+        pred_sub = pred[:, region_indices]
+        real_sub = real[:, region_indices]
+        # print("pred_sub",pred_sub.shape)
+
+        rmse, mae, cpc, jsd = evaluate_metrics(pred_sub, real_sub)
+
+        print(f"{method:<20} {rmse:<10.4f} {mae:<10.4f} {cpc:<10.4f} {jsd:<10.4f}")
+
+
+def evaluate_high_low_regions():
+    """主函数：评估高值区域与低值区域"""
+    predictions_dict = load_predictions()
+    real = load_real_data()
+    if real is None:
+        print("真实值缺失，终止")
+        return
+
+    high_regions, low_regions = get_high_low_regions(real)
+
+    print("=" * 90)
+    print("开始评估高值/低值区域...")
+
+    # 高值区评估
+    evaluate_region_subset(predictions_dict, real, high_regions, "高值区域评估结果")
+
+    # 低值区评估
+    evaluate_region_subset(predictions_dict, real, low_regions, "低值区域评估结果")
 
 
 def evaluate_all_methods():
@@ -243,19 +308,19 @@ def evaluate_all_methods():
         print("终止评估：缺少真实值。")
         return
 
-    print(f"{'Method':<15} {'RMSE':<8} {'MAE':<8} {'MAPE':<8} {'CPC':<8} {'JSD':<8}")
+    print(f"{'Method':<15} {'RMSE':<8} {'MAE':<8} {'CPC':<8} {'JSD':<8}")
     print("-" * 60)
 
-    special_methods = {"ANN", "ANN-MCM", "OVS", "OVS-MCM","DeepGravity", "DeepGravity-MCM", "DS", "DS-MCM", "GPT2", "GPT2-MCM", "SEMM", "SEMM-MCSM"}
-    special_methods_new = {"SSM", "RED-SSM", "DUE-GB", "DUE-LS", "SUE-GB", "SUE-LS", "SSM-LS", "SSM-BO"}
-
+    # special_methods = {"SAE-FC-MCSM","SAE-FC","Transformer","Transformer-MCSM","DLNa", "DLNa-MCSM","ANN", "ANN-MCSM", "OVS", "OVS-MCSM","DeepGravity", "DeepGravity-MCSM", "DS", "DS-MCSM", "GPT2", "GPT2-MCSM", "SEMM", "SEMM-MCSM"}
+    # special_methods_new = {"SSM", "RED-SSM", "DUE-GB", "DUE-LS", "SUE-GB", "SUE-LS", "SSM-LS", "SSM-BO"}
+    special_methods = {}
+    special_methods_new = {}
     for method, pred in predictions_dict.items():
         if method in special_methods and pred.shape[0] == 35 and real.shape[0] == 35:
-            rmse1, mae1, mape1, cpc1, jsd1 = evaluate_metrics(pred[:32], real[:32])
-            rmse2, mae2, mape2, cpc2, jsd2 = evaluate_metrics(pred[-3:], real[-3:])
+            rmse1, mae1,  cpc1, jsd1 = evaluate_metrics(pred[:32], real[:32])
+            rmse2, mae2, cpc2, jsd2 = evaluate_metrics(pred[-3:], real[-3:])
             rmse = (rmse1 + rmse2) / 2
             mae = (mae1 + mae2) / 2
-            mape = (mape1 + mape2) / 2
             cpc = (cpc1 + cpc2) / 2
             jsd = (jsd1 + jsd2) / 2
 
@@ -265,17 +330,16 @@ def evaluate_all_methods():
             for i in range(35):
                 sample_pred = pred[i:i + 1]
                 sample_real = real[i:i + 1]
-                rmse, mae, mape, cpc, jsd = evaluate_metrics(sample_pred, sample_real)
+                rmse, mae, cpc, jsd = evaluate_metrics(sample_pred, sample_real)
 
                 total_rmse += rmse
                 total_mae += mae
-                total_mape += mape
+
                 total_cpc += cpc
                 total_jsd += jsd
 
             rmse = total_rmse / 35
             mae = total_mae / 35
-            mape = total_mape / 35
             cpc = total_cpc / 35
             jsd = total_jsd / 35
 
@@ -292,30 +356,28 @@ def evaluate_all_methods():
                 pred_full[:, non_diag_indices] = pred
                 pred = pred_full.reshape(b, 110, 110)
 
-                total_rmse, total_mae, total_mape, total_cpc, total_jsd = 0, 0, 0, 0, 0
+                total_rmse, total_mae, total_cpc, total_jsd = 0, 0, 0, 0
 
                 for i in range(35):
                     sample_pred = pred[i:i + 1]
                     sample_real = real[i:i + 1]
-                    rmse, mae, mape, cpc, jsd = evaluate_metrics(sample_pred, sample_real)
+                    rmse, mae, cpc, jsd = evaluate_metrics(sample_pred, sample_real)
 
                     total_rmse += rmse
                     total_mae += mae
-                    total_mape += mape
                     total_cpc += cpc
                     total_jsd += jsd
 
                 rmse = total_rmse / 35
                 mae = total_mae / 35
-                mape = total_mape / 35
                 cpc = total_cpc / 35
                 jsd = total_jsd / 35
             else:
                 b, n, _ = pred.shape
                 assert b == 35 and n == 110
-                rmse, mae, mape, cpc, jsd = evaluate_metrics(pred, real)
+                rmse, mae, cpc, jsd = evaluate_metrics(pred, real)
 
-        print(f"{method:<15} {rmse:<8.4f} {mae:<8.4f} {mape:<8.4f} {cpc:<8.4f} {jsd:<8.4f}")
+        print(f"{method:<15} {rmse:<8.4f} {mae:<8.4f} {cpc:<8.4f} {jsd:<8.4f}")
 
 
 if __name__ == "__main__":
@@ -330,3 +392,8 @@ if __name__ == "__main__":
 
     # 运行平峰和高峰时段的评估
     evaluate_all_methods_with_peak_offpeak()
+
+    print("\n" + "=" * 90)
+    print("开始评估高值区域与低值区域...")
+
+    evaluate_high_low_regions()
